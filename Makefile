@@ -17,9 +17,13 @@ ASFLAGS := $(ARCH) -g
 LDFLAGS := -T linker.ld --no-relax -nostdlib
 
 SRCS := boot/start.S \
+        kernel/trap_entry.S \
         kernel/main.c \
         kernel/sbi.c \
         kernel/printf.c \
+        kernel/trap.c \
+        kernel/timer.c \
+        kernel/fdt.c \
         kernel/memory.c \
         kernel/scheduler.c
 
