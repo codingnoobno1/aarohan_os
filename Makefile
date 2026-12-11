@@ -1,44 +1,72 @@
-# AAROHAN OS Build - LLVM / RISC-V64 (Windows + OpenSBI)
+# AAROHAN OS - LLVM / RISC-V64 build
+#
+# Needs: clang, ld.lld, qemu-system-riscv64 (QEMU ships OpenSBI as -bios default).
+# Works with GNU make on Linux, macOS, WSL and MSYS2.
+# On plain Windows without make, use build.ps1 instead.
+#
+#   make                         build $(BUILD)/aarohan.elf
+#   make EXTRA_CFLAGS=-Werror    build with extra compiler flags (CI uses this)
+#   make run                     boot in QEMU (quit with Ctrl-A then X)
+#   make check                   boot in QEMU for a few seconds and check the output
+#   make debug                   boot in QEMU and wait for gdb on :1234
 
-TARGET = aarohan.elf
-CC     = clang
-LD     = ld.lld
-CFLAGS = --target=riscv64-unknown-elf -march=rv64imac -mabi=lp64 -ffreestanding -nostdlib -O2
+BUILD   ?= build
+TARGET  := $(BUILD)/aarohan.elf
 
-OBJS = boot/start.o \
-       kernel/main.o \
-       kernel/scheduler.o \
-       kernel/memory.o
+CC      := clang
+LD      := ld.lld
+QEMU    ?= qemu-system-riscv64
+QEMU_BIOS ?= default
+EXTRA_CFLAGS ?=
 
-# Path to QEMU
-QEMU = "C:\Program Files\qemu\qemu-system-riscv64.exe"
+# Newer clang wants the CSR instructions' Zicsr extension named explicitly;
+# clang 16 and older reject the name. Use it only if the compiler accepts it.
+MARCH := $(shell $(CC) --target=riscv64-unknown-elf -march=rv64imac_zicsr_zifencei \
+           -x c -c /dev/null -o /dev/null 2>/dev/null && echo rv64imac_zicsr_zifencei || echo rv64imac)
 
-# Path to OpenSBI firmware (download fw_dynamic.bin and place in boot/)
-OPEN_SBI = boot/opensbi.bin
+ARCH    := --target=riscv64-unknown-elf -march=$(MARCH) -mabi=lp64 -mcmodel=medany -mno-relax
+CFLAGS  := $(ARCH) -std=c11 -ffreestanding -fno-stack-protector -fno-pic \
+           -fno-asynchronous-unwind-tables -Wall -Wextra -O2 -g -Ikernel $(EXTRA_CFLAGS)
+ASFLAGS := $(ARCH) -g
+LDFLAGS := -T linker.ld --no-relax -nostdlib
 
-# Linker text address (must be after OpenSBI memory)
-KERNEL_BASE = 0x80200000
+SRCS := boot/start.S \
+        kernel/main.c \
+        kernel/sbi.c \
+        kernel/printf.c \
+        kernel/memory.c \
+        kernel/scheduler.c
 
-# Default target
+OBJS := $(patsubst %,$(BUILD)/%.o,$(basename $(SRCS)))
+
+QEMU_FLAGS := -machine virt -nographic -bios $(QEMU_BIOS) -m 128M -kernel $(TARGET)
+
+.PHONY: all run debug check clean
+
 all: $(TARGET)
 
-# Link kernel
-$(TARGET): $(OBJS)
-	$(LD) -Ttext=$(KERNEL_BASE) -o $@ $(OBJS)
+$(TARGET): $(OBJS) linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
-# Compile C source
-%.o: %.c
+$(BUILD)/%.o: %.c kernel/*.h
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Compile Assembly source
-%.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/%.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) -c $< -o $@
 
-# Run in QEMU with OpenSBI
 run: $(TARGET)
-	@echo "Starting QEMU..."
-	$(QEMU) -machine virt -nographic -bios $(OPEN_SBI) -kernel $(TARGET)
+	$(QEMU) $(QEMU_FLAGS)
 
-# Clean build artifacts
+debug: $(TARGET)
+	$(QEMU) $(QEMU_FLAGS) -s -S
+
+check: $(TARGET)
+	QEMU="$(QEMU)" QEMU_BIOS="$(QEMU_BIOS)" scripts/qemu-smoke.sh $(TARGET) 5 \
+		--expect "AAROHAN OS - Prototype 0.1" \
+		--expect "kmain reached" \
+		--reject "KERNEL PANIC"
+
 clean:
-	del /Q $(OBJS) $(TARGET) 2>nul
+	rm -rf $(BUILD)
