@@ -1,0 +1,178 @@
+{
+  "generated": "2026-12-11",
+  "note": "on_starryos statuses come from pilot evidence only; upstream column from public sources cited in the audit docs.",
+  "runtimes": [
+    {
+      "name": "C (musl)",
+      "riscv64_linux_upstream": "official",
+      "on_starryos": "VERIFIED WORKING",
+      "blocking": [],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "native C ABI"
+    },
+    {
+      "name": "C (glibc)",
+      "riscv64_linux_upstream": "official",
+      "on_starryos": "BLOCKED",
+      "blocking": [
+        "AAR-K1 (RVA23 build)",
+        "RV64GC glibc not yet tested"
+      ],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "native C ABI"
+    },
+    {
+      "name": "C++",
+      "riscv64_linux_upstream": "official",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "libstdc++/exceptions test"
+      ],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "extern \"C\" wrappers"
+    },
+    {
+      "name": "Rust binaries",
+      "riscv64_linux_upstream": "Tier 2 (musl, gnu+host tools)",
+      "on_starryos": "VERIFIED WORKING",
+      "blocking": [
+        "networking not covered"
+      ],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "extern \"C\", repr(C), staticlib verified; cdylib not tested"
+    },
+    {
+      "name": "Rust toolchain",
+      "riscv64_linux_upstream": "Tier 2 host tools",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "glibc",
+        "dlopen",
+        "file-backed mmap"
+      ],
+      "jit": "-",
+      "aot": "-",
+      "interop": "-"
+    },
+    {
+      "name": "Go",
+      "riscv64_linux_upstream": "supported since 1.14",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "in-process signals",
+        "sigaltstack"
+      ],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "cgo"
+    },
+    {
+      "name": "Python (CPython)",
+      "riscv64_linux_upstream": "distro packages",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "dlopen"
+      ],
+      "jit": "-",
+      "aot": "-",
+      "interop": "ctypes, cffi, PyO3"
+    },
+    {
+      "name": "OpenJDK",
+      "riscv64_linux_upstream": "JDK 19+ (JEP 422)",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "in-process SIGSEGV handlers",
+        "membarrier",
+        "glibc"
+      ],
+      "jit": "C1/C2",
+      "aot": "-",
+      "interop": "JNI, FFM"
+    },
+    {
+      "name": "Node.js / V8",
+      "riscv64_linux_upstream": "unofficial builds",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "JIT readiness F6",
+        "glibc"
+      ],
+      "jit": "V8",
+      "aot": "-",
+      "interop": "Node-API"
+    },
+    {
+      "name": "Dart",
+      "riscv64_linux_upstream": "stable since 3.3 (reported)",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "memfd dual mapping"
+      ],
+      "jit": "yes",
+      "aot": "yes",
+      "interop": "dart:ffi"
+    },
+    {
+      "name": "Flutter",
+      "riscv64_linux_upstream": "not upstream",
+      "on_starryos": "UNSUPPORTED",
+      "blocking": [
+        "upstream support",
+        "graphics stack",
+        "embedder"
+      ],
+      "jit": "-",
+      "aot": "-",
+      "interop": "dart:ffi, flutter_rust_bridge"
+    },
+    {
+      "name": ".NET",
+      "riscv64_linux_upstream": "community port",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "upstream SDK",
+        "glibc",
+        "ICU"
+      ],
+      "jit": "RyuJIT",
+      "aot": "partial",
+      "interop": "P/Invoke, LibraryImport"
+    },
+    {
+      "name": "Kotlin",
+      "riscv64_linux_upstream": "JVM only",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "OpenJDK"
+      ],
+      "jit": "via JVM",
+      "aot": "no Kotlin/Native riscv64",
+      "interop": "JNI"
+    },
+    {
+      "name": "Zig",
+      "riscv64_linux_upstream": "official",
+      "on_starryos": "NOT TESTED",
+      "blocking": [],
+      "jit": "-",
+      "aot": "yes",
+      "interop": "C ABI"
+    },
+    {
+      "name": "Wasmtime",
+      "riscv64_linux_upstream": "official",
+      "on_starryos": "NOT TESTED",
+      "blocking": [
+        "JIT readiness F6"
+      ],
+      "jit": "Cranelift",
+      "aot": "yes",
+      "interop": "WASI, Component Model"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# program-name  reason   (programs listed here are reported as XFAIL instead of failing the pilot)
+stdio_glibc_dynamic  Ubuntu 26.04 glibc is built for RVA23 and executes vector (V) instructions; StarryOS @47cadea4 does not enable/save vector state (sstatus.VS) for user tasks, so they trap as illegal instructions (SIGILL, exit 132). Same binary passes on Linux. Backlog: AAR-K1.
