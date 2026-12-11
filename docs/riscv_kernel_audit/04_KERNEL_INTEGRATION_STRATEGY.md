@@ -2,6 +2,8 @@
 
 ## Decision
 
+**Status: accepted 2026-12-12 (D1).** Implemented in milestone F1.
+
 **Adopt StarryOS, from the TGOSKits monorepo pinned at `47cadea430a68928049d7396cef4b01284233dcd`, as the kernel foundation (option A).**
 Keep the existing Aarohan C kernel as a separate bring-up and teaching kernel. Build Aarohan's own value in userspace and in a small, upstreamable kernel patch queue.
 

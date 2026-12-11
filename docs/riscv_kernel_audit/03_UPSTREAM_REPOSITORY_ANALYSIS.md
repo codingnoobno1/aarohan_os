@@ -36,6 +36,6 @@ tgoskits/
 
 ## Policy
 
-- Upstream source is never edited in place. Aarohan changes live in `pilot/patches/` (none needed so far)
+- Upstream source is never edited in place. Aarohan changes live in `patches/tgoskits/` (none needed so far)
   and Aarohan code lives in this repository.
 - Every upstream is referenced by full commit hash in `upstream_dependencies.json`.

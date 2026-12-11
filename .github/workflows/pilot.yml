@@ -1,0 +1,96 @@
+name: Foundation pilot
+
+# Builds StarryOS at the pinned commit plus patches/, boots it in QEMU, runs the pilot programs
+# and compares every check with Linux. GitHub only runs `schedule` from the default branch.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  pull_request:
+    paths:
+      - '.github/workflows/pilot.yml'
+      - '.gitmodules'
+      - 'patches/**'
+      - 'pilot/**'
+      - 'scripts/**'
+      - 'third_party/**'
+  workflow_dispatch:
+    inputs:
+      cpu:
+        description: QEMU CPU model
+        type: choice
+        options: [rv64, rva23s64]
+        default: rv64
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    name: StarryOS pilot vs Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    # Same distribution as the reference environment: QEMU 10.2 and an RVA23-built glibc.
+    container:
+      image: ubuntu:26.04
+      volumes:
+        - /usr/share/dotnet:/host/dotnet
+        - /usr/local/lib/android:/host/android
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Free disk space
+        # Preinstalled SDKs on the runner that this job does not use. The build needs about 25 GB.
+        run: |
+          rm -rf /host/dotnet/* /host/android/*
+          df -h /
+
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git zstd
+
+      - uses: actions/checkout@v4
+
+      - name: Install packages and Rust
+        run: |
+          git config --global --add safe.directory '*'
+          scripts/setup-ubuntu.sh
+
+      - name: Cache the musl toolchain
+        id: musl
+        uses: actions/cache@v4
+        with:
+          path: build/toolchain/riscv64-linux-musl-cross
+          key: musl-cross-ubuntu26.04-${{ hashFiles('third_party/pins.env', 'scripts/build-musl-toolchain.sh') }}
+
+      - name: Build the musl toolchain from source
+        if: steps.musl.outputs.cache-hit != 'true'
+        run: |
+          scripts/build-musl-toolchain.sh > musl-build.log 2>&1 || { tail -n 80 musl-build.log; exit 1; }
+          tail -n 1 musl-build.log
+          rm -rf build/musl-cross-make
+
+      - name: Run the pilot
+        env:
+          CPU: ${{ inputs.cpu || 'rv64' }}
+        run: pilot/run_all.sh
+
+      - name: Disk use
+        if: always()
+        run: df -h /
+
+      - name: Upload results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-results
+          path: |
+            pilot/build/test_results.json
+            pilot/build/build.log
+            pilot/build/logs/
+          if-no-files-found: warn

@@ -38,6 +38,8 @@ Language: C11 + RISC-V assembly, built with LLVM (clang/ld.lld). 1,316 lines in 
 | 19 | Build system, toolchain | IMPLEMENTED AND VERIFIED | `Makefile`, `build.ps1`, `linker.ld` | clang 16–21, GNU make or PowerShell |
 | 20 | Tests, QEMU configs | IMPLEMENTED AND VERIFIED | `scripts/qemu-smoke.sh`, `.github/workflows/ci.yml` | Boot, trap self-test, timer and panic path in CI on every PR |
 
+Paths are as they were at the time of the audit; milestone F1 moved these files into `kernel-c/`.
+
 Other items: `os.bat` is REDUNDANT (generates the original empty skeleton). `kernel/fdt.c` and `kernel/printf.c` are REPLACEABLE WITH UPSTREAM COMPONENT.
 
 ## Conclusion

@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-11",
-  "policy": "Upstream sources are used unmodified at the pinned commits. Aarohan patches would live in pilot/patches/ (none so far).",
+  "policy": "Upstream sources are used unmodified at the pinned commits. Aarohan patches live in patches/tgoskits/ (none so far). Build inputs are pinned in third_party/pins.env and the third_party/tgoskits submodule.",
   "kernel_foundation": {
     "name": "TGOSKits (StarryOS + ArceOS components)",
     "repo": "https://github.com/rcore-os/tgoskits",
     "commit": "47cadea430a68928049d7396cef4b01284233dcd",
     "license": "Apache-2.0",
     "rust_toolchain": "nightly-2026-11-13",
-    "rootfs": "Alpine Linux v3.23 riscv64 image from the rcore-os/tgosimages registry",
+    "rootfs": "Alpine Linux v3.23 riscv64 image, rcore-os/tgosimages v0.0.18 (registry commit 6e670376108a, archive sha256 b5347750018be3bd972f88f9ed4d09df363d67480668b31cb6aea3810c34d199)",
     "selected": true
   },
   "evaluated": [
@@ -18,7 +18,7 @@
     {"name": "Redox kernel", "repo": "https://gitlab.redox-os.org/redox-os/kernel", "commit": "85743b656f69ced98f0236d08f284ef12f2620ab", "commit_date": "2026-12-01", "license": "MIT"}
   ],
   "toolchains": [
-    {"name": "riscv64-linux-musl cross (built from source)", "builder": "https://github.com/richfelker/musl-cross-make", "builder_commit": "33ed1915d664", "gcc": "14.3.0", "binutils": "2.44", "musl": "1.2.6", "install_path": "~/aarohan-lab/toolchains/riscv64-linux-musl-cross", "note": "Replaces the prebuilt musl.cc archive used by the upstream container"},
+    {"name": "riscv64-linux-musl cross (built from source)", "builder": "https://github.com/richfelker/musl-cross-make", "builder_commit": "33ed1915d664", "gcc": "14.3.0", "binutils": "2.44", "musl": "1.2.6", "install_path": "build/toolchain/riscv64-linux-musl-cross (scripts/build-musl-toolchain.sh)", "note": "Replaces the prebuilt musl.cc archive used by the upstream container"},
     {"name": "riscv64-linux-gnu cross", "source": "Ubuntu 26.04 packages gcc-riscv64-linux-gnu, libc6-dev-riscv64-cross"},
     {"name": "Rust stable", "version": "1.100.1 (2026-11-25)", "targets": ["riscv64gc-unknown-linux-musl", "riscv64gc-unknown-linux-gnu"]},
     {"name": "LLVM/Clang", "version": "21.1.8 (Ubuntu)"},

@@ -18,6 +18,9 @@ jobs:
   linux:
     name: Build and boot test (Ubuntu, make)
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: kernel-c
     steps:
       - uses: actions/checkout@v4
 
@@ -56,8 +59,8 @@ jobs:
         with:
           name: aarohan-kernel
           path: |
-            build/aarohan.elf
-            build/serial.log
+            kernel-c/build/aarohan.elf
+            kernel-c/build/serial.log
           if-no-files-found: warn
 
   windows:
@@ -76,7 +79,7 @@ jobs:
           EXTRA_CFLAGS: -Werror
         run: |
           clang --version
-          ./build.ps1 build
+          ./kernel-c/build.ps1 build
 
   release:
     name: Publish release

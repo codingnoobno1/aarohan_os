@@ -6,7 +6,8 @@
       "milestone": "F1",
       "priority": "P0",
       "title": "Add tgoskits as a pinned submodule and patch-queue tooling",
-      "depends": []
+      "depends": [],
+      "status": "done"
     },
     {
       "id": "AAR-F1-2",
@@ -15,14 +16,16 @@
       "title": "Nightly CI job running pilot/run_all.sh (self-built musl toolchain cached)",
       "depends": [
         "AAR-F1-1"
-      ]
+      ],
+      "status": "implemented; not yet run on GitHub"
     },
     {
       "id": "AAR-F1-3",
       "milestone": "F1",
       "priority": "P0",
       "title": "Choose a licence for Aarohan code (recommend Apache-2.0)",
-      "depends": []
+      "depends": [],
+      "status": "open: needs the copyright holder"
     },
     {
       "id": "AAR-K1",

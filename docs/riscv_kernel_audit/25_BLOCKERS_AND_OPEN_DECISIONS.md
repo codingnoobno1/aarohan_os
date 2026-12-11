@@ -14,12 +14,12 @@
 
 ## Open decisions for the team
 
-| # | Decision | Recommendation |
-|---|---|---|
-| D1 | Adopt StarryOS (TGOSKits) as the foundation | Yes (doc 04) |
-| D2 | Licence for Aarohan's own code | Apache-2.0, to match the foundation |
-| D3 | Target ISA profile for the userland | RV64GC now; RVA23 after AAR-K1 |
-| D4 | Rootfs base | Alpine (musl) now; consider Debian riscv64 (glibc, RV64GC) for SDK compatibility |
-| D5 | What to do with the C kernel and PRs #1/#2 | Merge them, then move the C kernel to `kernel-c/` as the teaching/bring-up kernel |
-| D6 | Is VEGA hardware a target for the general-purpose OS? | Only RV64GC-class VEGA parts; RV32/no-FPU parts are embedded targets |
-| D7 | Push the `riscv-kernel-audit` branch and open a PR | Needs your approval (nothing has been pushed) |
+| # | Decision | Recommendation | Status |
+|---|---|---|---|
+| D1 | Adopt StarryOS (TGOSKits) as the foundation | Yes (doc 04) | **Accepted 2026-12-12** |
+| D2 | Licence for Aarohan's own code | Apache-2.0, to match the foundation | **Open**: the copyright holder has to choose; blocks nothing technical, but needed before outside contributions or binary releases |
+| D3 | Target ISA profile for the userland | RV64GC now; RVA23 after AAR-K1 | Open |
+| D4 | Rootfs base | Alpine (musl) now; consider Debian riscv64 (glibc, RV64GC) for SDK compatibility | Open |
+| D5 | What to do with the C kernel and PRs #1/#2 | Merge them, then move the C kernel to `kernel-c/` as the teaching/bring-up kernel | Moved on the F1 branch; PRs not merged yet |
+| D6 | Is VEGA hardware a target for the general-purpose OS? | Only RV64GC-class VEGA parts; RV32/no-FPU parts are embedded targets | Open |
+| D7 | Push the `riscv-kernel-audit` branch and open a PR | — | **Done 2026-12-12**: PR #3 |

@@ -1,0 +1,4 @@
+[submodule "third_party/tgoskits"]
+	path = third_party/tgoskits
+	url = https://github.com/rcore-os/tgoskits.git
+	shallow = true

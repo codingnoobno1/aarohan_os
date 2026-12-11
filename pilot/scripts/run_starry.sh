@@ -4,16 +4,16 @@
 # CPU=rv64 (upstream test default) or CPU=rva23s64 (needed by Ubuntu-built glibc, which uses RVA23 instructions).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
-TGOS=${TGOS:-$HOME/aarohan-lab/upstream/tgoskits}
-MUSL_CROSS=${MUSL_CROSS:-$HOME/aarohan-lab/toolchains/riscv64-linux-musl-cross}
-export PATH="$MUSL_CROSS/bin:$HOME/.cargo/bin:$PATH"
+. "$here/../scripts/env.sh"
 base="$TGOS/target/axbuild/rootfs/rootfs-riscv64-alpine.img"
 CPU=${CPU:-rv64}
 img="$here/build/starry-pilot-rootfs.img"
 cfg="$here/build/starry-pilot-qemu.toml"
 mkdir -p "$here/build/logs"
 
-cp "$base" "$img"
+# Download (or re-check) the pinned rootfs; see ROOTFS_REGISTRY in third_party/pins.env.
+(cd "$TGOS" && cargo xtask starry rootfs --arch riscv64)
+cp --sparse=always "$base" "$img"
 {
     echo "mkdir /opt"
     echo "mkdir /opt/aarohan-pilot"

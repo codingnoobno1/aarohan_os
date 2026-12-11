@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Build every pilot program for riscv64 Linux ABI into pilot/build/bundle.
-# Needs: riscv64-linux-musl-gcc (MUSL_CROSS=<toolchain root>), riscv64-linux-gnu-gcc,
-#        Rust stable with targets riscv64gc-unknown-linux-musl.
+# Needs: the toolchains installed by scripts/setup-ubuntu.sh and scripts/build-musl-toolchain.sh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
-MUSL_CROSS=${MUSL_CROSS:-$HOME/aarohan-lab/toolchains/riscv64-linux-musl-cross}
-export PATH="$MUSL_CROSS/bin:$PATH"
+. "$here/../scripts/env.sh"
 CC=riscv64-linux-musl-gcc
 GNUCC=riscv64-linux-gnu-gcc
 out="$here/build/bundle"
@@ -32,12 +30,12 @@ export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_MUSL_LINKER=$CC
 # This target does not default to static linking (unlike x86_64 musl); force it.
 export CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C target-feature=+crt-static"
 RT=riscv64gc-unknown-linux-musl
-cargo +stable build -q --release --target $RT --manifest-path "$here/apps/rust/hello_std/Cargo.toml" \
+cargo "+$RUST_STABLE" build -q --release --target $RT --manifest-path "$here/apps/rust/hello_std/Cargo.toml" \
     --target-dir "$obj/cargo"
 cp "$obj/cargo/$RT/release/hello_std" "$out/hello_std"
 
 # C -> Rust: Rust staticlib linked into a static C program
-cargo +stable build -q --release --target $RT --manifest-path "$here/ffi/rust_lib/Cargo.toml" \
+cargo "+$RUST_STABLE" build -q --release --target $RT --manifest-path "$here/ffi/rust_lib/Cargo.toml" \
     --target-dir "$obj/cargo"
 $CC $CFLAGS -static -I"$here/ffi/rust_lib" -o "$out/c_calls_rust" "$here/ffi/c_bin/c_calls_rust.c" \
     "$obj/cargo/$RT/release/libaarohan_ffi.a" -lm
@@ -45,7 +43,7 @@ $CC $CFLAGS -static -I"$here/ffi/rust_lib" -o "$out/c_calls_rust" "$here/ffi/c_b
 # Rust -> C: C static library linked into a Rust program
 $CC $CFLAGS -c -o "$obj/cgeom.o" "$here/ffi/c_lib/cgeom.c"
 riscv64-linux-musl-ar rcs "$obj/libcgeom.a" "$obj/cgeom.o"
-CGEOM_LIB_DIR="$obj" cargo +stable build -q --release --target $RT \
+CGEOM_LIB_DIR="$obj" cargo "+$RUST_STABLE" build -q --release --target $RT \
     --manifest-path "$here/ffi/rust_bin/Cargo.toml" --target-dir "$obj/cargo"
 cp "$obj/cargo/$RT/release/rust_calls_c" "$out/rust_calls_c"
 
