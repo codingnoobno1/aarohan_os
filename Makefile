@@ -1,44 +1,54 @@
-# AAROHAN OS Build - LLVM / RISC-V64 (Windows + OpenSBI)
+# AAROHAN OS - LLVM / RISC-V64 build
+#
+# Needs: clang, ld.lld, qemu-system-riscv64 (QEMU ships OpenSBI as -bios default).
+# Works with GNU make on Linux, macOS, WSL and MSYS2.
+# On plain Windows without make, use build.ps1 instead.
 
-TARGET = aarohan.elf
-CC     = clang
-LD     = ld.lld
-CFLAGS = --target=riscv64-unknown-elf -march=rv64imac -mabi=lp64 -ffreestanding -nostdlib -O2
+TARGET  := build/aarohan.elf
 
-OBJS = boot/start.o \
-       kernel/main.o \
-       kernel/scheduler.o \
-       kernel/memory.o
+CC      := clang
+LD      := ld.lld
+QEMU    ?= qemu-system-riscv64
 
-# Path to QEMU
-QEMU = "C:\Program Files\qemu\qemu-system-riscv64.exe"
+ARCH    := --target=riscv64-unknown-elf -march=rv64imac -mabi=lp64 -mcmodel=medany -mno-relax
+CFLAGS  := $(ARCH) -std=c11 -ffreestanding -fno-stack-protector -fno-pic \
+           -fno-asynchronous-unwind-tables -Wall -Wextra -O2 -g -Ikernel
+ASFLAGS := $(ARCH) -g
+LDFLAGS := -T linker.ld --no-relax -nostdlib
 
-# Path to OpenSBI firmware (download fw_dynamic.bin and place in boot/)
-OPEN_SBI = boot/opensbi.bin
+SRCS := boot/start.S \
+        kernel/main.c \
+        kernel/sbi.c \
+        kernel/printf.c \
+        kernel/memory.c \
+        kernel/scheduler.c
 
-# Linker text address (must be after OpenSBI memory)
-KERNEL_BASE = 0x80200000
+OBJS := $(patsubst %,build/%.o,$(basename $(SRCS)))
 
-# Default target
+QEMU_FLAGS := -machine virt -nographic -bios default -m 128M -kernel $(TARGET)
+
+.PHONY: all run debug clean
+
 all: $(TARGET)
 
-# Link kernel
-$(TARGET): $(OBJS)
-	$(LD) -Ttext=$(KERNEL_BASE) -o $@ $(OBJS)
+$(TARGET): $(OBJS) linker.ld
+	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
-# Compile C source
-%.o: %.c
+build/%.o: %.c kernel/*.h
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Compile Assembly source
-%.o: %.S
-	$(CC) $(CFLAGS) -c $< -o $@
+build/%.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) -c $< -o $@
 
-# Run in QEMU with OpenSBI
+# Exit QEMU with Ctrl-A then X
 run: $(TARGET)
-	@echo "Starting QEMU..."
-	$(QEMU) -machine virt -nographic -bios $(OPEN_SBI) -kernel $(TARGET)
+	$(QEMU) $(QEMU_FLAGS)
 
-# Clean build artifacts
+# Waits for gdb on :1234 (e.g. gdb-multiarch build/aarohan.elf -ex 'target remote :1234')
+debug: $(TARGET)
+	$(QEMU) $(QEMU_FLAGS) -s -S
+
 clean:
-	del /Q $(OBJS) $(TARGET) 2>nul
+	rm -rf build
