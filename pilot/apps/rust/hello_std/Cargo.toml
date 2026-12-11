@@ -1,0 +1,8 @@
+[package]
+name = "hello_std"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[profile.release]
+panic = "abort"

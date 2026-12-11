@@ -44,7 +44,11 @@ jobs:
           fi
           echo "OpenSBI firmware: $fw"
           test -n "$fw"
+          echo "QEMU_BIOS=$fw" >> "$GITHUB_ENV"
           make check QEMU_BIOS="$fw"
+
+      - name: Panic path test in QEMU
+        run: make check-fault EXTRA_CFLAGS=-Werror QEMU_BIOS="$QEMU_BIOS"
 
       - name: Upload kernel
         if: always()

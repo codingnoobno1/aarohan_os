@@ -8,6 +8,7 @@
 #   make EXTRA_CFLAGS=-Werror    build with extra compiler flags (CI uses this)
 #   make run                     boot in QEMU (quit with Ctrl-A then X)
 #   make check                   boot in QEMU for a few seconds and check the output
+#   make check-fault             boot a build that faults on purpose and check that it panics
 #   make debug                   boot in QEMU and wait for gdb on :1234
 
 BUILD   ?= build
@@ -31,9 +32,13 @@ ASFLAGS := $(ARCH) -g
 LDFLAGS := -T linker.ld --no-relax -nostdlib
 
 SRCS := boot/start.S \
+        kernel/trap_entry.S \
         kernel/main.c \
         kernel/sbi.c \
         kernel/printf.c \
+        kernel/trap.c \
+        kernel/timer.c \
+        kernel/fdt.c \
         kernel/memory.c \
         kernel/scheduler.c
 
@@ -41,7 +46,7 @@ OBJS := $(patsubst %,$(BUILD)/%.o,$(basename $(SRCS)))
 
 QEMU_FLAGS := -machine virt -nographic -bios $(QEMU_BIOS) -m 128M -kernel $(TARGET)
 
-.PHONY: all run debug check clean
+.PHONY: all run debug check check-fault clean
 
 all: $(TARGET)
 
@@ -63,10 +68,19 @@ debug: $(TARGET)
 	$(QEMU) $(QEMU_FLAGS) -s -S
 
 check: $(TARGET)
-	QEMU="$(QEMU)" QEMU_BIOS="$(QEMU_BIOS)" scripts/qemu-smoke.sh $(TARGET) 5 \
+	QEMU="$(QEMU)" QEMU_BIOS="$(QEMU_BIOS)" scripts/qemu-smoke.sh $(TARGET) 6 \
 		--expect "AAROHAN OS - Prototype 0.1" \
-		--expect "kmain reached" \
+		--expect "trap: returned from breakpoint" \
+		--expect "uptime: 1 s" \
 		--reject "KERNEL PANIC"
+
+# Build into $(BUILD)/fault with AAROHAN_TEST_FAULT: the kernel reads address 0 at boot.
+check-fault:
+	$(MAKE) BUILD=$(BUILD)/fault EXTRA_CFLAGS="$(EXTRA_CFLAGS) -DAAROHAN_TEST_FAULT"
+	QEMU="$(QEMU)" QEMU_BIOS="$(QEMU_BIOS)" scripts/qemu-smoke.sh $(BUILD)/fault/aarohan.elf 5 \
+		--expect "trap: load access fault" \
+		--expect "KERNEL PANIC" \
+		--reject "uptime:"
 
 clean:
 	rm -rf $(BUILD)

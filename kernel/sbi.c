@@ -43,3 +43,19 @@ void sbi_console_putchar(char c)
     else
         sbi_ecall(SBI_EXT_LEGACY_PUTCHAR, 0, (unsigned char)c, 0, 0);
 }
+
+/* Prefer the TIME extension; fall back to the legacy set_timer call. */
+static int have_time_ext;
+
+void sbi_timer_init(void)
+{
+    have_time_ext = sbi_probe_extension(SBI_EXT_TIME);
+}
+
+void sbi_set_timer(unsigned long stime_value)
+{
+    if (have_time_ext)
+        sbi_ecall(SBI_EXT_TIME, 0, stime_value, 0, 0);
+    else
+        sbi_ecall(SBI_EXT_LEGACY_SET_TIMER, 0, stime_value, 0, 0);
+}

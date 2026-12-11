@@ -33,8 +33,8 @@ $CFlags = $Arch + @('-std=c11', '-ffreestanding', '-fno-stack-protector', '-fno-
     '-fno-asynchronous-unwind-tables', '-Wall', '-Wextra', '-O2', '-g', '-Ikernel') + $Extra
 $AsFlags = $Arch + @('-g')
 
-$Srcs = @('boot/start.S', 'kernel/main.c', 'kernel/sbi.c', 'kernel/printf.c',
-    'kernel/memory.c', 'kernel/scheduler.c')
+$Srcs = @('boot/start.S', 'kernel/trap_entry.S', 'kernel/main.c', 'kernel/sbi.c', 'kernel/printf.c',
+    'kernel/trap.c', 'kernel/timer.c', 'kernel/fdt.c', 'kernel/memory.c', 'kernel/scheduler.c')
 
 function Invoke-Tool([string]$Exe, [string[]]$ToolArgs) {
     Write-Host "$Exe $($ToolArgs -join ' ')"

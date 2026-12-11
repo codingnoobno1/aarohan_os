@@ -1,6 +1,7 @@
 #include <stdarg.h>
 
 #include "kernel.h"
+#include "riscv.h"
 #include "sbi.h"
 
 static int putc_crlf(char c)
@@ -44,12 +45,10 @@ static int put_uint(unsigned long v, unsigned base, int min_digits)
     return n;
 }
 
-int kprintf(const char *fmt, ...)
+int vkprintf(const char *fmt, va_list ap)
 {
-    va_list ap;
     int n = 0;
 
-    va_start(ap, fmt);
     for (; *fmt; fmt++) {
         if (*fmt != '%') {
             n += putc_crlf(*fmt);
@@ -101,6 +100,29 @@ int kprintf(const char *fmt, ...)
             break;
         }
     }
+    return n;
+}
+
+int kprintf(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vkprintf(fmt, ap);
     va_end(ap);
     return n;
+}
+
+void panic(const char *fmt, ...)
+{
+    va_list ap;
+
+    irq_disable();
+    kputs("\n*** KERNEL PANIC: ");
+    va_start(ap, fmt);
+    vkprintf(fmt, ap);
+    va_end(ap);
+    kputs("\n*** System halted.\n");
+
+    for (;;)
+        __asm__ volatile("wfi");
 }

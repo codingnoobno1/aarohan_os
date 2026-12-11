@@ -1,0 +1,152 @@
+{
+  "generated": "2026-12-11",
+  "items": [
+    {
+      "id": "AAR-F1-1",
+      "milestone": "F1",
+      "priority": "P0",
+      "title": "Add tgoskits as a pinned submodule and patch-queue tooling",
+      "depends": []
+    },
+    {
+      "id": "AAR-F1-2",
+      "milestone": "F1",
+      "priority": "P0",
+      "title": "Nightly CI job running pilot/run_all.sh (self-built musl toolchain cached)",
+      "depends": [
+        "AAR-F1-1"
+      ]
+    },
+    {
+      "id": "AAR-F1-3",
+      "milestone": "F1",
+      "priority": "P0",
+      "title": "Choose a licence for Aarohan code (recommend Apache-2.0)",
+      "depends": []
+    },
+    {
+      "id": "AAR-K1",
+      "milestone": "F2",
+      "priority": "P0",
+      "title": "User vector-extension context save/restore in axcpu riscv64 (sstatus.VS, v0-v31, vtype, vl, vstart, vcsr) and V in riscv_hwprobe",
+      "depends": [
+        "AAR-F1-1"
+      ],
+      "evidence": "stdio_glibc_dynamic SIGILL at vsetivli (0xcd817057); no VS handling in components/axcpu/src/arch/riscv64"
+    },
+    {
+      "id": "AAR-F3-1",
+      "milestone": "F3",
+      "priority": "P1",
+      "title": "Run musl libc-test and an LTP subset against Linux and StarryOS",
+      "depends": [
+        "AAR-F1-2"
+      ]
+    },
+    {
+      "id": "AAR-F3-2",
+      "milestone": "F3",
+      "priority": "P1",
+      "title": "Dynamic glibc test with an RV64GC glibc build",
+      "depends": []
+    },
+    {
+      "id": "AAR-F3-3",
+      "milestone": "F3",
+      "priority": "P1",
+      "title": "C++ test: libstdc++, exceptions, static constructors",
+      "depends": []
+    },
+    {
+      "id": "AAR-F4-1",
+      "milestone": "F4",
+      "priority": "P1",
+      "title": "dlopen + Rust cdylib + symbol versioning test",
+      "depends": []
+    },
+    {
+      "id": "AAR-F4-2",
+      "milestone": "F4",
+      "priority": "P1",
+      "title": "libaarohan C ABI v0 with cbindgen header and Rust SDK crate",
+      "depends": [
+        "AAR-F4-1"
+      ]
+    },
+    {
+      "id": "AAR-F5-1",
+      "milestone": "F5",
+      "priority": "P2",
+      "title": "Go static binaries (CGO_ENABLED=0) smoke and runtime tests",
+      "depends": [
+        "AAR-F6-1"
+      ]
+    },
+    {
+      "id": "AAR-F5-2",
+      "milestone": "F5",
+      "priority": "P2",
+      "title": "CPython from Alpine packages: smoke + selected regrtest",
+      "depends": [
+        "AAR-F4-1"
+      ]
+    },
+    {
+      "id": "AAR-F6-1",
+      "milestone": "F6",
+      "priority": "P1",
+      "title": "In-process SIGSEGV/SIGILL handlers with sigaltstack and siglongjmp test",
+      "depends": []
+    },
+    {
+      "id": "AAR-F6-2",
+      "milestone": "F6",
+      "priority": "P1",
+      "title": "Multi-hart JIT stress: code patched on one hart executed on others (icache shootdown), membarrier",
+      "depends": []
+    },
+    {
+      "id": "AAR-F6-3",
+      "milestone": "F6",
+      "priority": "P2",
+      "title": "memfd_create + MAP_SHARED dual-mapping test",
+      "depends": []
+    },
+    {
+      "id": "AAR-F7-1",
+      "milestone": "F7",
+      "priority": "P2",
+      "title": "OpenJDK -Xint, then C1/C2",
+      "depends": [
+        "AAR-F6-1",
+        "AAR-F6-2",
+        "AAR-F3-2"
+      ]
+    },
+    {
+      "id": "AAR-F8-1",
+      "milestone": "F8",
+      "priority": "P2",
+      "title": "aarohan-agentd: JSON-RPC over UDS + MCP server, capability tokens, approvals, audit log",
+      "depends": [
+        "AAR-F4-2"
+      ]
+    },
+    {
+      "id": "AAR-F8-2",
+      "milestone": "F8",
+      "priority": "P2",
+      "title": "sdk CLI with manifest-driven doctor/install/test",
+      "depends": [
+        "AAR-F4-2"
+      ]
+    },
+    {
+      "id": "AAR-B2",
+      "milestone": "F1",
+      "priority": "P3",
+      "title": "Upstream README fix: libudev-dev and cargo-binutils prerequisites",
+      "depends": []
+    }
+  ]
+}
