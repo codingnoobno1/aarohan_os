@@ -1,5 +1,7 @@
 # AAROHAN OS – Prototype 0.1
 
+[![CI](https://github.com/codingnoobno1/aarohan_os/actions/workflows/ci.yml/badge.svg)](https://github.com/codingnoobno1/aarohan_os/actions/workflows/ci.yml)
+
 A small RISC-V 64-bit kernel that runs in S-mode on top of OpenSBI, built with LLVM
 and tested on the QEMU `virt` machine.
 
@@ -23,6 +25,7 @@ Linux, macOS, WSL or MSYS2:
 ```sh
 make          # builds build/aarohan.elf
 make run      # boots in QEMU; quit with Ctrl-A then X
+make check    # boots in QEMU for a few seconds and checks the console output
 make debug    # waits for gdb on :1234
 make clean
 ```
@@ -37,6 +40,25 @@ Windows (PowerShell, no make needed):
 
 Set `QEMU` to point at another QEMU binary.
 
+## CI/CD
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request
+and on pushes to `main`:
+
+- **Ubuntu**: builds with `make EXTRA_CFLAGS=-Werror`, then `make check` boots the kernel in
+  QEMU and fails if the expected boot messages are missing or the kernel panics.
+  The kernel image and serial log are uploaded as the `aarohan-kernel` artifact.
+- **Windows**: builds with `build.ps1` and `-Werror`.
+
+Pushing a tag such as `v0.1.0` runs the same checks and then publishes a GitHub release with
+`aarohan.elf` attached.
+
+`scripts/qemu-smoke.sh` is the boot test; run it directly to check other expectations:
+
+```sh
+scripts/qemu-smoke.sh build/aarohan.elf 5 --expect "kmain reached" --reject "KERNEL PANIC"
+```
+
 ## Layout
 
 | Path | Purpose |
@@ -47,3 +69,5 @@ Set `QEMU` to point at another QEMU binary.
 | `kernel/printf.c`, `kernel.h` | `kputs`, `kprintf` |
 | `kernel/memory.c`, `kernel/scheduler.c` | Placeholders for M3 and M4 |
 | `linker.ld` | Memory layout |
+| `scripts/qemu-smoke.sh` | QEMU boot test used by `make check` and CI |
+| `.github/workflows/ci.yml` | CI/CD |

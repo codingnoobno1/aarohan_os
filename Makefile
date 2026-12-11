@@ -3,16 +3,30 @@
 # Needs: clang, ld.lld, qemu-system-riscv64 (QEMU ships OpenSBI as -bios default).
 # Works with GNU make on Linux, macOS, WSL and MSYS2.
 # On plain Windows without make, use build.ps1 instead.
+#
+#   make                         build $(BUILD)/aarohan.elf
+#   make EXTRA_CFLAGS=-Werror    build with extra compiler flags (CI uses this)
+#   make run                     boot in QEMU (quit with Ctrl-A then X)
+#   make check                   boot in QEMU for a few seconds and check the output
+#   make debug                   boot in QEMU and wait for gdb on :1234
 
-TARGET  := build/aarohan.elf
+BUILD   ?= build
+TARGET  := $(BUILD)/aarohan.elf
 
 CC      := clang
 LD      := ld.lld
 QEMU    ?= qemu-system-riscv64
+QEMU_BIOS ?= default
+EXTRA_CFLAGS ?=
 
-ARCH    := --target=riscv64-unknown-elf -march=rv64imac -mabi=lp64 -mcmodel=medany -mno-relax
+# Newer clang wants the CSR instructions' Zicsr extension named explicitly;
+# clang 16 and older reject the name. Use it only if the compiler accepts it.
+MARCH := $(shell $(CC) --target=riscv64-unknown-elf -march=rv64imac_zicsr_zifencei \
+           -x c -c /dev/null -o /dev/null 2>/dev/null && echo rv64imac_zicsr_zifencei || echo rv64imac)
+
+ARCH    := --target=riscv64-unknown-elf -march=$(MARCH) -mabi=lp64 -mcmodel=medany -mno-relax
 CFLAGS  := $(ARCH) -std=c11 -ffreestanding -fno-stack-protector -fno-pic \
-           -fno-asynchronous-unwind-tables -Wall -Wextra -O2 -g -Ikernel
+           -fno-asynchronous-unwind-tables -Wall -Wextra -O2 -g -Ikernel $(EXTRA_CFLAGS)
 ASFLAGS := $(ARCH) -g
 LDFLAGS := -T linker.ld --no-relax -nostdlib
 
@@ -23,32 +37,36 @@ SRCS := boot/start.S \
         kernel/memory.c \
         kernel/scheduler.c
 
-OBJS := $(patsubst %,build/%.o,$(basename $(SRCS)))
+OBJS := $(patsubst %,$(BUILD)/%.o,$(basename $(SRCS)))
 
-QEMU_FLAGS := -machine virt -nographic -bios default -m 128M -kernel $(TARGET)
+QEMU_FLAGS := -machine virt -nographic -bios $(QEMU_BIOS) -m 128M -kernel $(TARGET)
 
-.PHONY: all run debug clean
+.PHONY: all run debug check clean
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJS)
 
-build/%.o: %.c kernel/*.h
+$(BUILD)/%.o: %.c kernel/*.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-build/%.o: %.S
+$(BUILD)/%.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) -c $< -o $@
 
-# Exit QEMU with Ctrl-A then X
 run: $(TARGET)
 	$(QEMU) $(QEMU_FLAGS)
 
-# Waits for gdb on :1234 (e.g. gdb-multiarch build/aarohan.elf -ex 'target remote :1234')
 debug: $(TARGET)
 	$(QEMU) $(QEMU_FLAGS) -s -S
 
+check: $(TARGET)
+	QEMU="$(QEMU)" QEMU_BIOS="$(QEMU_BIOS)" scripts/qemu-smoke.sh $(TARGET) 5 \
+		--expect "AAROHAN OS - Prototype 0.1" \
+		--expect "kmain reached" \
+		--reject "KERNEL PANIC"
+
 clean:
-	rm -rf build
+	rm -rf $(BUILD)
