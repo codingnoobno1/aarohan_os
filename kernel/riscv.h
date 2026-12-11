@@ -53,7 +53,7 @@
 static inline uint64_t rdtime(void)
 {
     uint64_t t;
-    __asm__ volatile("rdtime %0" : "=r"(t));
+    __asm__ volatile("csrr %0, time" : "=r"(t)); /* rdtime; needs only Zicsr */
     return t;
 }
 

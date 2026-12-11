@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Build and boot test (Ubuntu, make)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make qemu-system-misc opensbi
+
+      - name: Tool versions
+        run: |
+          clang --version
+          ld.lld --version
+          qemu-system-riscv64 --version
+
+      - name: Build (warnings are errors)
+        run: make EXTRA_CFLAGS=-Werror
+
+      - name: Boot test in QEMU
+        run: |
+          # Use QEMU's bundled OpenSBI if present, else the opensbi package's build.
+          fw=/usr/share/qemu/opensbi-riscv64-generic-fw_dynamic.bin
+          if [ ! -e "$fw" ]; then
+            fw=$(find /usr/lib /usr/share -path '*opensbi*' -path '*generic*' -name 'fw_dynamic.bin' 2>/dev/null | head -n 1)
+          fi
+          echo "OpenSBI firmware: $fw"
+          test -n "$fw"
+          echo "QEMU_BIOS=$fw" >> "$GITHUB_ENV"
+          make check QEMU_BIOS="$fw"
+
+      - name: Panic path test in QEMU
+        run: make check-fault EXTRA_CFLAGS=-Werror QEMU_BIOS="$QEMU_BIOS"
+
+      - name: Upload kernel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aarohan-kernel
+          path: |
+            build/aarohan.elf
+            build/serial.log
+          if-no-files-found: warn
+
+  windows:
+    name: Build (Windows, build.ps1)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Put LLVM on PATH
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files\LLVM\bin'
+
+      - name: Build (warnings are errors)
+        shell: pwsh
+        env:
+          EXTRA_CFLAGS: -Werror
+        run: |
+          clang --version
+          ./build.ps1 build
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aarohan-kernel
+          path: dist
+
+      - name: Create GitHub release with the kernel image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/aarohan.elf \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "AAROHAN OS $GITHUB_REF_NAME" \
+            --generate-notes
