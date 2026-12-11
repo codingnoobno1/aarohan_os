@@ -1,0 +1,78 @@
+{
+  "generated": "2026-12-11",
+  "statuses": [
+    "VERIFIED WORKING",
+    "PARTIALLY WORKING",
+    "BUILD ONLY",
+    "DOCUMENTED BUT UNVERIFIED",
+    "BLOCKED",
+    "UNSUPPORTED",
+    "NOT TESTED"
+  ],
+  "kernels": {
+    "aarohan_c": {
+      "commit": "2a28a8c (m2-traps-timer)",
+      "capabilities": {
+        "boot_opensbi": "VERIFIED WORKING",
+        "sbi_console": "VERIFIED WORKING",
+        "traps_exceptions": "VERIFIED WORKING",
+        "timer_interrupts": "VERIFIED WORKING",
+        "panic_register_dump": "VERIFIED WORKING",
+        "physical_allocator": "MISSING",
+        "sv39": "MISSING",
+        "user_mode": "MISSING",
+        "syscalls": "MISSING",
+        "elf_loader": "MISSING",
+        "processes_scheduler": "MISSING",
+        "filesystem": "MISSING",
+        "virtio": "MISSING",
+        "smp": "MISSING",
+        "fpu_context": "MISSING",
+        "vector_context": "MISSING"
+      },
+      "evidence": "GitHub Actions run 48794971854; local make check / check-fault with clang 16 and 21"
+    },
+    "starryos": {
+      "commit": "tgoskits@47cadea430a68928049d7396cef4b01284233dcd",
+      "capabilities": {
+        "boot_rv64_qemu_opensbi": "VERIFIED WORKING",
+        "boot_rva23s64_profile": "VERIFIED WORKING",
+        "physical_allocator": "VERIFIED WORKING",
+        "sv39": "VERIFIED WORKING",
+        "user_mode": "VERIFIED WORKING",
+        "elf_static_musl": "VERIFIED WORKING",
+        "elf_dynamic_musl": "VERIFIED WORKING",
+        "elf_dynamic_glibc_rva23": "BLOCKED",
+        "elf_dynamic_glibc_rv64gc": "NOT TESTED",
+        "fork_wait_exec": "VERIFIED WORKING",
+        "threads_futex_tls": "VERIFIED WORKING",
+        "fault_isolation": "VERIFIED WORKING",
+        "wx_enforcement": "VERIFIED WORKING",
+        "nx_stack": "VERIFIED WORKING",
+        "icache_flush_syscall": "VERIFIED WORKING",
+        "cross_hart_icache_shootdown": "NOT TESTED",
+        "fpu_context": "VERIFIED WORKING",
+        "vector_context": "UNSUPPORTED",
+        "file_io_tmp": "VERIFIED WORKING",
+        "file_backed_mmap": "NOT TESTED",
+        "shared_memory": "NOT TESTED",
+        "in_process_signal_handlers": "NOT TESTED",
+        "networking": "DOCUMENTED BUT UNVERIFIED",
+        "dlopen": "NOT TESTED",
+        "smp": "DOCUMENTED BUT UNVERIFIED",
+        "linux_syscall_dispatch_entries": 302
+      },
+      "evidence": "pilot/build/test_results.json (StarryOS tgoskits@47cadea430a6, QEMU 10.2.1 virt, -cpu rv64, 4 harts, 512 MiB)"
+    },
+    "asterinas": {
+      "commit": "b995536e38d08dd850ff82ef6146aa8e63cbba47",
+      "capabilities": {
+        "boot_rv64": "DOCUMENTED BUT UNVERIFIED",
+        "linux_syscall_table_entries": 210,
+        "riscv_flush_icache": "MISSING (source)",
+        "membarrier": "MISSING (source)"
+      },
+      "evidence": "source reading only; not booted (Docker-only build)"
+    }
+  }
+}

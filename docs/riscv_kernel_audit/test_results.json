@@ -1,0 +1,159 @@
+{
+  "generated": "2026-12-11",
+  "environment": {
+    "host": "WSL2 Ubuntu 26.04, 28 CPUs, 7 GB",
+    "qemu": "10.2.1",
+    "firmware": "OpenSBI (QEMU bundled)"
+  },
+  "suites": [
+    {
+      "name": "aarohan-pilot",
+      "kernel": "StarryOS tgoskits@47cadea430a6",
+      "cpu": "rv64",
+      "verdict": "PASS (with known failures)",
+      "run": "STARRY_RUN cpu=rv64 exit=0 duration=46s",
+      "guest_memory": "MemTotal: 511431 kB MemFree: 454754 kB MemAvailable: 461550 kB",
+      "programs": [
+        {
+          "program": "stdio_static",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 22,
+          "checks_passed_on_starry": 22,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "stdio_musl_dynamic",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 22,
+          "checks_passed_on_starry": 22,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "stdio_glibc_dynamic",
+          "linux_exit": 0,
+          "starry_exit": 132,
+          "checks_total": 22,
+          "checks_passed_on_starry": 0,
+          "known_failure": true,
+          "status": "BLOCKED"
+        },
+        {
+          "program": "pthread_static",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 4,
+          "checks_passed_on_starry": 4,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "isolation_static",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 11,
+          "checks_passed_on_starry": 11,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "rust_std",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 9,
+          "checks_passed_on_starry": 9,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "c_calls_rust",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 5,
+          "checks_passed_on_starry": 5,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        },
+        {
+          "program": "rust_calls_c",
+          "linux_exit": 0,
+          "starry_exit": 0,
+          "checks_total": 2,
+          "checks_passed_on_starry": 2,
+          "known_failure": false,
+          "status": "VERIFIED WORKING"
+        }
+      ],
+      "rva23s64_rerun": {
+        "boots": true,
+        "stdio_glibc_dynamic": "exit 132 SIGILL at vsetivli; no user V-state support"
+      }
+    },
+    {
+      "name": "starryos-upstream-riscv64",
+      "command": "cargo xtask starry test qemu --arch riscv64",
+      "kernel": "StarryOS tgoskits@47cadea430a6",
+      "cases": [
+        {
+          "case": "openrc",
+          "result": "PASS",
+          "seconds": 193.1
+        },
+        {
+          "case": "pid1",
+          "result": "PASS",
+          "seconds": 213.82
+        },
+        {
+          "case": "pid1-exit",
+          "result": "PASS",
+          "seconds": 174.03
+        },
+        {
+          "case": "pid1-exit-thread",
+          "result": "PASS",
+          "seconds": 207.01
+        },
+        {
+          "case": "pid1-fault",
+          "result": "PASS",
+          "seconds": 135.4
+        },
+        {
+          "case": "system",
+          "result": "FAIL",
+          "seconds": 558.7,
+          "tests_passed": 455,
+          "tests_failed": 3,
+          "ltp_syscall_tests_passed": 268,
+          "failed_tests": [
+            "usb-audio-iso-test",
+            "usb-storage-test",
+            "usbfs-alternate-urb-lifecycle"
+          ],
+          "failure_message": "libusb_init failed (-99, LIBUSB_ERROR_OTHER)",
+          "suspected_cause": "QEMU 10.2.1 vs upstream 11.1.1 (not verified)"
+        }
+      ],
+      "summary": "5/6 cases passed",
+      "total_seconds": 1778.52
+    },
+    {
+      "name": "aarohan-c-kernel",
+      "commit": "2a28a8c",
+      "results": {
+        "make check (clang 21.1.8)": "PASS",
+        "make check-fault": "PASS",
+        "github_actions_run_48794971854": "PASS"
+      }
+    },
+    {
+      "name": "asterinas",
+      "result": "NOT TESTED",
+      "reason": "official build requires Docker; source-level analysis only"
+    }
+  ]
+}
